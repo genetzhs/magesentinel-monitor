@@ -4,7 +4,7 @@ Tags: woocommerce, woocommerce checkout, checkout monitoring, alerts, store heal
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.2
+Stable tag: 4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -159,6 +159,9 @@ Yes. The plugin uses WooCommerce's order CRUD, not direct post queries.
 8. Tools → Site Health: the checkout check sits next to WordPress's own tests.
 
 == Changelog ==
+
+= 4.3 =
+* Fix: on stores that keep orders in the posts table, the Orders screen could get slow enough to time out with the plugin active. The filter that keeps the hidden test payment method's orders out of the list ran on every store and used a heavy meta query; it now runs only on stores where that method has taken an order, as a single indexed lookup.
 
 = 4.2 =
 * The overview is split into tabs: Overview, Health checks, Errors & logins, Store. Each tab shows how many problems it holds, and the page remembers the last one you opened.
@@ -344,6 +347,9 @@ Yes. The plugin uses WooCommerce's order CRUD, not direct post queries.
 * First release: diagnostics, order confirmation and test-order cancellation over `/wp-json/magesentinel/v1/`, guarded by a hashed token.
 
 == Upgrade Notice ==
+
+= 4.3 =
+Fixes a slow or timing-out Orders screen on stores that keep orders in the posts table.
 
 = 4.2 =
 The overview is split into tabs instead of one long page.

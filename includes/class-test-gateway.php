@@ -34,6 +34,12 @@ final class MageSentinel_Monitor_Test_Gateway
     /** The sweep never touches anything older than this, whatever else says. */
     const SWEEP_LIMIT = 7 * DAY_IN_SECONDS;
     const SAFE_STATUSES = ['on-hold', 'pending', 'checkout-draft', 'failed', 'cancelled'];
+    /**
+     * 'yes' once the method has taken an order on this store, 'no' until then.
+     * The order list is filtered only on 'yes': most stores never switch the
+     * method on, and their Orders screen should run WooCommerce's own query.
+     */
+    const USED = 'magesentinel_monitor_gateway_used';
 
     /** @var bool|null */
     private static $trusted = null;
@@ -48,6 +54,7 @@ final class MageSentinel_Monitor_Test_Gateway
         // The admin order list: HPOS and the posts table.
         add_filter('woocommerce_order_list_table_prepare_items_query_args', [self::class, 'hide_from_hpos_list']);
         add_action('pre_get_posts', [self::class, 'hide_from_posts_list']);
+        add_filter('posts_where', [self::class, 'posts_where'], 10, 2);
     }
 
     /**
@@ -113,6 +120,38 @@ final class MageSentinel_Monitor_Test_Gateway
         $created = $order->get_date_created();
         $open[(int) $order->get_id()] = $created ? $created->getTimestamp() : time();
         update_option(self::OPEN, $open, false);
+        if (get_option(self::USED) !== 'yes') update_option(self::USED, 'yes', true);
+    }
+
+    /**
+     * Whether the method ever took an order here. Installs from before 4.3
+     * have no answer stored yet: one indexed look at the order tables gives
+     * it, and it is kept (autoloaded, so later requests cost no query).
+     */
+    public static function ever_used(): bool
+    {
+        $v = get_option(self::USED);
+        if ($v === 'yes' || $v === 'no') return $v === 'yes';
+        $used = self::open() !== [] || self::find_any_order();
+        update_option(self::USED, $used ? 'yes' : 'no', true);
+        return $used;
+    }
+
+    private static function find_any_order(): bool
+    {
+        global $wpdb;
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery
+        $found = (bool) $wpdb->get_var($wpdb->prepare(
+            "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = '_payment_method' AND meta_value = %s LIMIT 1",
+            self::ID
+        ));
+        if (!$found && class_exists('Automattic\\WooCommerce\\Utilities\\OrderUtil')
+            && \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled()) {
+            $table = \Automattic\WooCommerce\Utilities\OrderUtil::get_table_for_orders();
+            $found = (bool) $wpdb->get_var($wpdb->prepare("SELECT 1 FROM {$table} WHERE payment_method = %s LIMIT 1", self::ID)); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        }
+        // phpcs:enable
+        return $found;
     }
 
     /** @return array<int,int> */
@@ -208,22 +247,38 @@ final class MageSentinel_Monitor_Test_Gateway
     /** The admin order list (HPOS): never shows an order taken by the hidden method. */
     public static function hide_from_hpos_list(array $args): array
     {
+        if (!self::ever_used()) return $args;
         $fq = isset($args['field_query']) && is_array($args['field_query']) ? $args['field_query'] : [];
         $fq[] = ['field' => 'payment_method', 'value' => self::ID, 'compare' => '!='];
         $args['field_query'] = $fq;
         return $args;
     }
 
-    /** The admin order list (posts table): the same, by the payment method meta. */
+    /**
+     * The admin order list (posts table): the same, by the payment method meta.
+     *
+     * Not a meta_query: a "!= OR NOT EXISTS" meta_query joins every meta row
+     * of every order and groups them back, which on a store with years of
+     * orders took the Orders screen past the server's timeout (4.3, reported
+     * by a store on the posts table). The posts_where below excludes the ids
+     * with one subquery on the meta_key index instead.
+     */
     public static function hide_from_posts_list($q): void
     {
         if (!is_admin() || !$q instanceof WP_Query || !$q->is_main_query()) return;
         if ($q->get('post_type') !== 'shop_order') return;
-        $mq = (array) $q->get('meta_query');
-        $mq[] = ['relation' => 'OR',
-            ['key' => '_payment_method', 'value' => self::ID, 'compare' => '!='],
-            ['key' => '_payment_method', 'compare' => 'NOT EXISTS'],
-        ];
-        $q->set('meta_query', $mq);
+        if (!self::ever_used()) return;
+        $q->set('magesentinel_hide_test_orders', 1);
+    }
+
+    /** @param string $where @param WP_Query $q */
+    public static function posts_where($where, $q)
+    {
+        if (!$q instanceof WP_Query || !$q->get('magesentinel_hide_test_orders')) return $where;
+        global $wpdb;
+        return $where . $wpdb->prepare(
+            " AND {$wpdb->posts}.ID NOT IN (SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_payment_method' AND meta_value = %s)",
+            self::ID
+        );
     }
 }

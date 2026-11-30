@@ -26,6 +26,8 @@ foreach ([
     'magesentinel_monitor_logins',
     'magesentinel_monitor_integrity',
     'magesentinel_monitor_snoozed',
+    'magesentinel_monitor_gateway_orders',
+    'magesentinel_monitor_gateway_used',
 ] as $magesentinel_monitor_key) {
     delete_option($magesentinel_monitor_key);
     delete_transient($magesentinel_monitor_key);

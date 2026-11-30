@@ -3,7 +3,7 @@
  * Plugin Name:       MageSentinel – Checkout Monitoring for WooCommerce
  * Plugin URI:        https://magesentinel.com/docs
  * Description:       WooCommerce checkout monitoring: store health at a glance, checked every 15 minutes with an email when something stops orders. Connect it to MageSentinel for real test purchases from outside.
- * Version:           4.2
+ * Version:           4.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -20,7 +20,7 @@ defined('ABSPATH') || exit;
 
 final class MageSentinel_Monitor
 {
-    const VERSION = '4.2';
+    const VERSION = '4.3';
     const OPTION = 'magesentinel_monitor';
     /** The one-off check MageSentinel runs after a checkout-relevant update. */
     const AFTER_UPDATE_HOOK = 'magesentinel_monitor_after_update';
