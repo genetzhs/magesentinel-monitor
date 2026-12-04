@@ -141,7 +141,7 @@ That pattern is card testing: bots trying stolen card numbers through your check
 
 = Does it slow the store down? =
 
-No front-end scripts or styles are loaded at all. The self-check runs in WP-Cron, off the shopper's request path.
+The self-check runs in WP-Cron, off the shopper's request path, and the plugin loads no styles on the storefront. The one front-end script is the optional JavaScript-error capture: when you switch it on, a small inline script runs on the cart and checkout pages only and reports errors to your own site, never to MageSentinel.
 
 = Is HPOS supported? =
 
