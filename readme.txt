@@ -39,19 +39,6 @@ Every 15 minutes the plugin checks the things that quietly break checkout, and e
 * SSL certificate close to expiry, slow DNS, a stalled Action Scheduler, WooCommerce fatal errors
 * Redis or Memcached object cache that stopped answering
 
-= The email you get =
-
-`
-[your-store.example] Something is stopping or risking orders
-
-* Payments completing: Card: 6 shoppers reached payment in the
-  last 5 hours and did not get through (€267), 3 orders were
-  cancelled as unpaid.
-
-What changed on the store in the last 24 hours:
-* Card Payments Gateway 11.2.0 → 11.3.0 updated, 5 hours ago
-`
-
 One email per problem, and another when it is fixed. Every row on the health page links to the screen that fixes it.
 
 = Free, and what is paid =
@@ -59,8 +46,6 @@ One email per problem, and another when it is fixed. Every row on the health pag
 Everything above is free and needs no account. The checks run on your own site. Nothing is sent to us unless you switch the connector on or press the free test purchase.
 
 They read your store from the inside, so they cannot tell whether a shopper can actually pay. That is what [MageSentinel checkout monitoring](https://magesentinel.com/woocommerce-checkout-monitoring?utm_source=wporg) is for (optional, paid, 14 days free): it places a real test purchase from outside and tells you which step broke. The connector for it is off until you switch it on.
-
-What the plugin connects to, what it stores and how the connector works are in the FAQ below.
 
 == Installation ==
 
@@ -85,6 +70,19 @@ To disconnect, switch the connector off. The endpoints stop answering at once.
 = Do I need a MageSentinel account? =
 
 Not for the health page or the email alerts — they read your own store and report to you. The connector needs an account, because it is one half of a link to the service.
+
+= What does the alert email look like? =
+
+`
+[your-store.example] Something is stopping or risking orders
+
+* Payments completing: Card: 6 shoppers reached payment in the
+  last 5 hours and did not get through (€267), 3 orders were
+  cancelled as unpaid.
+
+What changed on the store in the last 24 hours:
+* Card Payments Gateway 11.2.0 → 11.3.0 updated, 5 hours ago
+`
 
 = Why did I get an email saying orders stopped? =
 
