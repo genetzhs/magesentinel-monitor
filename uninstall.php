@@ -31,6 +31,7 @@ foreach ([
     'magesentinel_monitor_best_sellers',
     'magesentinel_monitor_stuck',
     'magesentinel_monitor_oos_selling',
+    'magesentinel_monitor_core_sums',
 ] as $magesentinel_monitor_key) {
     delete_option($magesentinel_monitor_key);
     delete_transient($magesentinel_monitor_key);

@@ -4,7 +4,7 @@ Tags: woocommerce, woocommerce checkout, checkout monitoring, alerts, store heal
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.4
+Stable tag: 4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,7 +59,7 @@ Once MageSentinel is connected and checking in, it sends your alerts (email or S
 
 == External services ==
 
-The health page, the email alerts and the weekly summary run entirely on your site. Their emails go out through your site's own `wp_mail`; the plugin sends nothing to MageSentinel or anyone else for them, and the emails load nothing from outside when they are opened. To check HTTPS, the certificate and the security headers, the self-check requests your own site's home page; it contacts no other address. The sign-up and pricing links are plain links you choose to follow.
+The health page, the email alerts and the weekly summary run entirely on your site. Their emails go out through your site's own `wp_mail`; the plugin sends nothing to MageSentinel or anyone else for them, and the emails load nothing from outside when they are opened. To check HTTPS, the certificate and the security headers, the self-check requests your own site's home page. When a WordPress core file changes, it asks WordPress.org (api.wordpress.org) for the official checksums of your version, sending the version and language only. It contacts no other address. The sign-up and pricing links are plain links you choose to follow.
 
 The plugin connects to **MageSentinel** (https://magesentinel.com), a third-party checkout-monitoring service, only after you switch the connector on under Settings and paste a connector token from your MageSentinel account. While the connector is off, or holds no token, none of the following happens.
 
@@ -163,6 +163,10 @@ Yes. The plugin uses WooCommerce's order CRUD, not direct post queries.
 8. Tools → Site Health: the checkout check sits next to WordPress's own tests.
 
 == Changelog ==
+
+= 4.5 =
+* Fix: "Key files unchanged" raised a false alarm after WordPress was updated from outside its own updater, for example by a hosting panel. When a core file changes, the plugin now compares it with the checksums WordPress.org publishes for the installed version, and accepts it when they match. A file that differs from the official one is still reported.
+* The 7-day health grid names the checks behind the red hours, and its legend shows which squares are hours without a check.
 
 = 4.4 =
 * New check: best sellers on sale. The 20 products that brought in the most over 90 days are looked at every hour. When one of the top five sells out, is unpublished or loses its price, you get an email with roughly what it was bringing in a day, and another when it is back. Products you stopped selling on purpose can be marked "Intended".

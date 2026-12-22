@@ -1480,7 +1480,16 @@ final class MageSentinel_Monitor_Admin
                             </div>
                         <?php endforeach; ?>
                     </div>
-                    <div class="ms-foot"><span class="ms-lg"><i class="ms-lg-good"></i><?php echo esc_html(__('Healthy', 'magesentinel-monitor')); ?> <i class="ms-lg-watch"></i><?php echo esc_html(__('Needs attention', 'magesentinel-monitor')); ?> <i class="ms-lg-bad"></i><?php echo esc_html(__('Problem', 'magesentinel-monitor')); ?></span><span><?php echo esc_html(__('Each square is one hour; hover a day for what went wrong.', 'magesentinel-monitor')); ?></span></div>
+                    <div class="ms-foot"><span class="ms-lg"><i class="ms-lg-good"></i><?php echo esc_html(__('Healthy', 'magesentinel-monitor')); ?> <i class="ms-lg-watch"></i><?php echo esc_html(__('Needs attention', 'magesentinel-monitor')); ?> <i class="ms-lg-bad"></i><?php echo esc_html(__('Problem', 'magesentinel-monitor')); ?> <i class="ms-lg-none"></i><?php echo esc_html(__('No check', 'magesentinel-monitor')); ?></span><span><?php echo esc_html(__('Each square is one hour; hover a day for what went wrong.', 'magesentinel-monitor')); ?></span></div>
+                    <?php
+                    // One standing problem paints every hour red: name it, or the grid looks like everything is broken.
+                    $culprits = array_count_values(array_merge([], ...array_map(static function ($d) { return array_values(array_unique((array) $d['what'])); }, $hdays)));
+                    arsort($culprits);
+                    if ($culprits) : ?><p class="ms-note"><?php
+                        $list = [];
+                        foreach (array_slice($culprits, 0, 3, true) as $label => $days) $list[] = sprintf(/* translators: %1$s: name of a check, %2$d: number of days */ _n('%1$s (%2$d day)', '%1$s (%2$d days)', $days, 'magesentinel-monitor'), $label, $days);
+                        echo esc_html(sprintf(/* translators: %s: names of checks with the days each one failed */ __('Behind the red hours: %s. An hour is red when any one check fails.', 'magesentinel-monitor'), implode(', ', $list)));
+                    ?></p><?php endif; ?>
                 </div>
                 <div class="ms-card ms-appear" style="--d:13">
                     <div class="ms-head"><h2><?php echo esc_html(__('Selling, but out of stock', 'magesentinel-monitor')); ?></h2><small><?php echo esc_html(__('sold in the last 30 days', 'magesentinel-monitor')); ?></small></div>

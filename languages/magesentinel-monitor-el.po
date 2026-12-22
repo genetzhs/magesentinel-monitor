@@ -1533,3 +1533,203 @@ msgid "%d order was cancelled as unpaid"
 msgid_plural "%d orders were cancelled as unpaid"
 msgstr[0] "%d παραγγελία ακυρώθηκε ως απλήρωτη"
 msgstr[1] "%d παραγγελίες ακυρώθηκαν ως απλήρωτες"
+
+msgid "None this week"
+msgstr "Καμία αυτή την εβδομάδα"
+
+msgid "Networks with most failed logins"
+msgstr "Δίκτυα με τις περισσότερες αποτυχημένες συνδέσεις"
+
+msgid "No failed logins"
+msgstr "Καμία αποτυχημένη σύνδεση"
+
+msgid "Most tried usernames"
+msgstr "Ονόματα χρήστη που δοκιμάστηκαν περισσότερο"
+
+msgid "Login activity, 7 days"
+msgstr "Συνδέσεις, 7 ημέρες"
+
+msgid "Script failed to load"
+msgstr "Το script δεν φορτώθηκε"
+
+msgid "no failed logins"
+msgstr "καμία αποτυχημένη σύνδεση"
+
+msgid "busiest sent %s"
+msgstr "το πιο ενεργό έστειλε %s"
+
+msgid "Networks trying, 24 h"
+msgstr "Δίκτυα που δοκιμάζουν, 24 ώρες"
+
+msgid "%s administrator logins this week"
+msgstr "%s συνδέσεις διαχειριστών αυτή την εβδομάδα"
+
+msgid "%s in 7 days"
+msgstr "%s σε 7 ημέρες"
+
+msgid "busy"
+msgstr "αυξημένες"
+
+msgid "under attack"
+msgstr "υπό επίθεση"
+
+msgid "normal"
+msgstr "φυσιολογικά"
+
+msgid "none recorded"
+msgstr "καμία καταγραφή"
+
+msgid "Checkout JS errors, 24 h"
+msgstr "Σφάλματα JS στο checkout, 24 ώρες"
+
+msgid "Sections"
+msgstr "Ενότητες"
+
+msgid "Errors & logins"
+msgstr "Σφάλματα και συνδέσεις"
+
+msgid "I made these changes: accept them"
+msgstr "Εγώ τις έκανα: αποδοχή"
+
+msgid "Files changed outside a WordPress or theme update (%s). If nobody on your side changed them, compare them with a clean copy now: skimmers and backdoors start here."
+msgstr "Αρχεία άλλαξαν εκτός ενημέρωσης του WordPress ή του theme (%s). Αν δεν τα άλλαξε κάποιος δικός σας, συγκρίνετέ τα τώρα με καθαρό αντίγραφο: από εδώ ξεκινούν skimmers και backdoors."
+
+msgid "gone: %s"
+msgstr "λείπουν: %s"
+
+msgid "new: %s"
+msgstr "νέα: %s"
+
+msgid "changed: %s"
+msgstr "άλλαξαν: %s"
+
+msgid "%1$d files match their fingerprints from %2$s ago."
+msgstr "%1$d αρχεία ταιριάζουν με τα αποτυπώματά τους πριν από %2$s."
+
+msgid "Fingerprints recorded for %d files: wp-config.php, index.php, .htaccess, the WordPress loader files and the theme's cart and checkout templates."
+msgstr "Καταγράφηκαν αποτυπώματα για %d αρχεία: wp-config.php, index.php, .htaccess, τα αρχεία εκκίνησης του WordPress και τα templates καλαθιού και ταμείου του theme."
+
+msgid "Key files unchanged"
+msgstr "Βασικά αρχεία αμετάβλητα"
+
+msgid "%1$d failed and %2$d successful logins in 24 hours."
+msgstr "%1$d αποτυχημένες και %2$d επιτυχημένες συνδέσεις σε 24 ώρες."
+
+msgid "%1$d failed logins in 24 hours, most for \"%2$s\" (%3$d), from %4$d networks. A login limiter or two-factor login stops this."
+msgstr "%1$d αποτυχημένες συνδέσεις σε 24 ώρες, οι περισσότερες για το «%2$s» (%3$d), από %4$d δίκτυα. Το σταματά ένα όριο προσπαθειών ή η σύνδεση δύο βημάτων."
+
+msgid "Counting failed logins from now on."
+msgstr "Οι αποτυχημένες συνδέσεις μετριούνται από εδώ και πέρα."
+
+msgid "See the logins"
+msgstr "Δείτε τις συνδέσεις"
+
+msgid "Login attempts"
+msgstr "Προσπάθειες σύνδεσης"
+
+msgid "No JavaScript errors from shoppers on the cart or checkout in 24 hours."
+msgstr "Κανένα σφάλμα JavaScript από πελάτες στο καλάθι ή στο ταμείο σε 24 ώρες."
+
+msgid "See the errors"
+msgstr "Δείτε τα σφάλματα"
+
+msgid "Checkout JavaScript errors"
+msgstr "Σφάλματα JavaScript στο ταμείο"
+
+msgid "A few lines of script on those two pages only. Kept on this site for 14 days: the error, the script and line, the page and the browser. No cookies, no IP address, emails and long numbers masked."
+msgstr "Λίγες γραμμές script μόνο σε αυτές τις δύο σελίδες. Κρατιούνται σε αυτό το site για 14 ημέρες: το σφάλμα, το script και η γραμμή, η σελίδα και ο browser. Χωρίς cookies, χωρίς διεύθυνση IP, με καλυμμένα τα email και τους μεγάλους αριθμούς."
+
+msgid "Record shoppers' JavaScript errors on cart and checkout"
+msgstr "Καταγραφή σφαλμάτων JavaScript των πελατών σε καλάθι και ταμείο"
+
+msgid "Snooze"
+msgstr "Αναβολή"
+
+msgid "Wake up"
+msgstr "Επαναφορά"
+
+msgid "Stop counting this check and alerting about it. It is still checked: it wakes up when fixed, when it gets worse, or after 30 days."
+msgstr "Ο έλεγχος δεν μετράει και δεν στέλνει ειδοποιήσεις. Συνεχίζει να ελέγχεται: επανέρχεται όταν διορθωθεί, όταν χειροτερέψει ή μετά από 30 ημέρες."
+
+msgid "Count this check again and alert when it fails."
+msgstr "Ο έλεγχος μετράει ξανά και ειδοποιεί όταν αποτύχει."
+
+msgid "Snoozed"
+msgstr "Σε αναβολή"
+
+msgid "Recent administrator logins"
+msgstr "Πρόσφατες συνδέσεις διαχειριστών"
+
+msgid "Successful logins, 24 h"
+msgstr "Επιτυχημένες συνδέσεις, 24 ώρες"
+
+msgid "Failed logins, 24 h"
+msgstr "Αποτυχημένες συνδέσεις, 24 ώρες"
+
+msgid "addresses masked to their network"
+msgstr "διευθύνσεις καλυμμένες στο δίκτυό τους"
+
+msgid "Errors from browser extensions are left out. A script that fails to load (a payment or tracking script) shows as \"Script failed to load\"."
+msgstr "Τα σφάλματα από επεκτάσεις του browser δεν μετρούν. Ένα script που δεν φορτώνεται (πληρωμής ή μέτρησης) εμφανίζεται ως «Το script δεν φορτώθηκε»."
+
+msgid "Last seen"
+msgstr "Τελευταία φορά"
+
+msgid "14 days"
+msgstr "14 ημέρες"
+
+msgid "24 h"
+msgstr "24 ώρες"
+
+msgid "Browsers"
+msgstr "Browsers"
+
+msgid "Page"
+msgstr "Σελίδα"
+
+msgid "Where"
+msgstr "Πού"
+
+msgid "Error"
+msgstr "Σφάλμα"
+
+msgid "Clear the list"
+msgstr "Καθαρισμός λίστας"
+
+msgid "from real shoppers, last 14 days"
+msgstr "από πραγματικούς πελάτες, τελευταίες 14 ημέρες"
+
+msgid "JavaScript errors on cart and checkout"
+msgstr "Σφάλματα JavaScript σε καλάθι και ταμείο"
+
+msgid "Not allowed."
+msgstr "Δεν επιτρέπεται."
+
+msgid "For stores that take only cards or PayPal. MageSentinel's checks (and only they, by this store's token) see a payment method that takes no money, place a real order with it and cancel it within 30 minutes, with stock restored. Those orders are never deleted and never shown in your order list. Off by default. Systems connected to your store (ERP, invoicing, couriers, marketing pixels) may still see the order, then see it cancelled."
+msgstr "Για καταστήματα που δέχονται μόνο κάρτες ή PayPal. Οι έλεγχοι του MageSentinel (και μόνο αυτοί, με το token του καταστήματος) βλέπουν έναν τρόπο πληρωμής που δεν παίρνει χρήματα, κάνουν με αυτόν μια πραγματική παραγγελία και την ακυρώνουν μέσα σε 30 λεπτά, με επαναφορά του αποθέματος. Οι παραγγελίες αυτές δεν διαγράφονται ποτέ και δεν φαίνονται στη λίστα παραγγελιών. Ανενεργό από προεπιλογή. Συστήματα συνδεδεμένα με το κατάστημα (ERP, τιμολόγηση, couriers, marketing pixels) μπορεί να δουν την παραγγελία και μετά την ακύρωσή της."
+
+msgid "Test orders through a hidden payment method"
+msgstr "Δοκιμαστικές παραγγελίες με κρυφό τρόπο πληρωμής"
+
+msgid "Behind the red hours: %s. An hour is red when any one check fails."
+msgstr "Πίσω από τις κόκκινες ώρες: %s. Μια ώρα γίνεται κόκκινη όταν αποτύχει έστω ένας έλεγχος."
+
+msgid "%d distinct error"
+msgid_plural "%d distinct errors"
+msgstr[0] "%d διαφορετικό σφάλμα"
+msgstr[1] "%d διαφορετικά σφάλματα"
+
+msgid "%d snoozed"
+msgid_plural "%d snoozed"
+msgstr[0] "%d σε αναβολή"
+msgstr[1] "%d σε αναβολή"
+
+msgid "%1$d JavaScript error from shoppers on the cart or checkout in 24 hours (%2$d distinct). Most frequent: \"%3$s\"%4$s, %5$d×."
+msgid_plural "%1$d JavaScript errors from shoppers on the cart or checkout in 24 hours (%2$d distinct). Most frequent: \"%3$s\"%4$s, %5$d×."
+msgstr[0] "%1$d σφάλμα JavaScript από πελάτες στο καλάθι ή στο ταμείο σε 24 ώρες (%2$d διαφορετικά). Πιο συχνό: «%3$s»%4$s, %5$d×."
+msgstr[1] "%1$d σφάλματα JavaScript από πελάτες στο καλάθι ή στο ταμείο σε 24 ώρες (%2$d διαφορετικά). Πιο συχνό: «%3$s»%4$s, %5$d×."
+
+msgid "%1$s (%2$d day)"
+msgid_plural "%1$s (%2$d days)"
+msgstr[0] "%1$s (%2$d ημέρα)"
+msgstr[1] "%1$s (%2$d ημέρες)"

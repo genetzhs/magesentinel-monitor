@@ -453,10 +453,11 @@
 .ms-heat-pct.ms-watch { color: var(--ms-watch); }
 .ms-heat-pct.ms-bad { color: var(--ms-bad); }
 .ms-heat-col:last-child .ms-day-name { color: var(--ms-ink); font-weight: 600; }
-.ms-lg i.ms-lg-good, .ms-lg i.ms-lg-watch, .ms-lg i.ms-lg-bad { width: 10px; height: 10px; border-radius: 3px; margin-left: 10px; }
+.ms-lg i.ms-lg-good, .ms-lg i.ms-lg-watch, .ms-lg i.ms-lg-bad, .ms-lg i.ms-lg-none { width: 10px; height: 10px; border-radius: 3px; margin-left: 10px; }
 .ms-lg i.ms-lg-good { margin-left: 0; }
 .ms-lg-good { background: var(--ms-good-mark); }
 .ms-lg-watch { background: var(--ms-watch-mark); }
+.ms-lg-none { background: var(--ms-line-soft); }
 .ms-lg-bad { background: var(--ms-bad-mark); }
 .ms-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 6px 0 4px; }
 .ms-day { display: flex; flex-direction: column; align-items: center; gap: 6px; }

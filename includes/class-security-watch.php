@@ -196,6 +196,40 @@ final class MageSentinel_Monitor_Security_Watch
         if ($type === 'theme') self::rebaseline(['theme']);
     }
 
+    /**
+     * Every one of these core files is exactly the one WordPress.org published
+     * for the installed version. False when any differs or the list cannot be
+     * had: then a person has to look. Sends the version and language only, the
+     * request WordPress itself makes when it updates.
+     *
+     * @param string[] $labels
+     */
+    private static function official(array $labels): bool
+    {
+        $version = (string) $GLOBALS['wp_version'];
+        $key = 'magesentinel_monitor_core_sums';
+        $c = get_transient($key);
+        if (!is_array($c) || ($c['version'] ?? '') !== $version) {
+            if (!function_exists('get_core_checksums')) require_once ABSPATH . 'wp-admin/includes/update.php';
+            $sums = [];
+            foreach (array_unique([get_locale(), 'en_US']) as $locale) {
+                $got = get_core_checksums($version, $locale);
+                if (is_array($got)) $sums[] = array_intersect_key($got, array_flip(self::CORE));
+            }
+            $c = ['version' => $version, 'sums' => $sums];
+            set_transient($key, $c, $sums ? DAY_IN_SECONDS : HOUR_IN_SECONDS);
+        }
+        $root = rtrim(ABSPATH, '/\\') . '/';
+        foreach ($c['sums'] as $sums) {
+            $same = true;
+            foreach ($labels as $l) {
+                if (!isset($sums[$l]) || !is_file($root . $l) || !hash_equals((string) $sums[$l], (string) md5_file($root . $l))) { $same = false; break; }
+            }
+            if ($same) return true;
+        }
+        return false;
+    }
+
     /** @return array{changed:string[],added:string[],removed:string[]} */
     public static function diff(): array
     {
@@ -218,6 +252,13 @@ final class MageSentinel_Monitor_Security_Watch
             return $base + ['state' => 'good', 'summary' => sprintf(/* translators: %d: number of files */ __('Fingerprints recorded for %d files: wp-config.php, index.php, .htaccess, the WordPress loader files and the theme\'s cart and checkout templates.', 'magesentinel-monitor'), count(self::baseline()['files'] ?? []))];
         }
         $d = self::diff();
+        // Hosting panels and management tools update WordPress without its own updater, so
+        // after_upgrade() never hears of it: ask WordPress.org whether these are its files.
+        $coreChanged = array_filter(array_merge($d['changed'], $d['added'], $d['removed']), static function ($l) { return self::group($l) === 'core'; });
+        if ($coreChanged && self::official($coreChanged)) {
+            self::rebaseline(['core']);
+            $d = self::diff();
+        }
         $all = array_merge($d['changed'], $d['added'], $d['removed']);
         if (!$all) {
             $at = (int) (self::baseline()['at'] ?? 0);
