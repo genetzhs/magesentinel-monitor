@@ -1426,3 +1426,110 @@ msgstr "Μια ρύθμιση είναι λάθος (διορθώστε τη σ�
 
 msgid "The store is behaving differently than usual (look into it):"
 msgstr "Το κατάστημα συμπεριφέρεται διαφορετικά από το συνηθισμένο (ελέγξτε το):"
+
+msgid "Best sellers that cannot be bought"
+msgstr "Best sellers που δεν μπορούν να αγοραστούν"
+
+msgid "by revenue, last 90 days"
+msgstr "κατά έσοδα, τελευταίες 90 ημέρες"
+
+msgid "~%s a day"
+msgstr "~%s την ημέρα"
+
+msgid "Intended"
+msgstr "Σκόπιμο"
+
+msgid "Amounts are what each one brought in before it stopped, an estimate. \"Intended\" takes a product off this list until it is on sale again."
+msgstr "Τα ποσά είναι εκτίμηση: όσα έφερνε το καθένα πριν σταματήσει. Το «Σκόπιμο» βγάζει το προϊόν από τη λίστα μέχρι να ξαναβγεί σε πώληση."
+
+msgid "MageSentinel is connected and sends your alerts, so these emails are paused to spare you duplicates, except two things it cannot see from outside: a best seller that stops being on sale, and shoppers who do not get through an online payment. If MageSentinel stops checking in, they resume on their own."
+msgstr "Το MageSentinel είναι συνδεδεμένο και στέλνει τις ειδοποιήσεις, γι' αυτό αυτά τα email είναι σε παύση για να μην έρχονται διπλά, εκτός από δύο πράγματα που δεν φαίνονται απ' έξω: ένα best seller που σταματά να πωλείται και πελάτες που δεν ολοκληρώνουν μια online πληρωμή. Αν το MageSentinel σταματήσει να ελέγχει, ξεκινούν πάλι μόνα τους."
+
+msgid "deleted"
+msgstr "διαγράφηκε"
+
+msgid "not published"
+msgstr "δεν είναι δημοσιευμένο"
+
+msgid "has no price"
+msgstr "δεν έχει τιμή"
+
+msgid "out of stock"
+msgstr "εξαντλημένο"
+
+msgid "no variation on sale"
+msgstr "καμία παραλλαγή σε πώληση"
+
+msgid "cannot be added to the cart"
+msgstr "δεν μπαίνει στο καλάθι"
+
+msgid "It was bringing in about %s a day."
+msgstr "Έφερνε περίπου %s την ημέρα."
+
+msgid "The amount is an estimate from its last 30 days. If you meant to stop selling it, mark it as intended on the overview and it leaves the list."
+msgstr "Το ποσό είναι εκτίμηση από τις τελευταίες 30 ημέρες του. Αν σταματήσατε επίτηδες να το πουλάτε, σημειώστε το ως «Σκόπιμο» στην επισκόπηση και φεύγει από τη λίστα."
+
+msgid "On sale again on %s:"
+msgstr "Ξανά σε πώληση στο %s:"
+
+msgid "[%1$s] On sale again: %2$s"
+msgstr "[%1$s] Ξανά σε πώληση: %2$s"
+
+msgid "Best sellers on sale"
+msgstr "Best sellers σε πώληση"
+
+msgid "%1$d of your %2$d best sellers cannot be bought: %3$s."
+msgstr "%1$d από τα %2$d best sellers δεν μπορούν να αγοραστούν: %3$s."
+
+msgid "Together they brought in about %s a day."
+msgstr "Μαζί έφερναν περίπου %s την ημέρα."
+
+msgid "Payments completing"
+msgstr "Ολοκλήρωση πληρωμών"
+
+msgid "Shoppers who reach online payment get through it as usual."
+msgstr "Όσοι φτάνουν στην online πληρωμή την ολοκληρώνουν όπως συνήθως."
+
+msgid "%1$s: %2$d shoppers reached payment in the last %3$d hours and did not get through"
+msgstr "%1$s: %2$d πελάτες έφτασαν στην πληρωμή τις τελευταίες %3$d ώρες και δεν την ολοκλήρωσαν"
+
+msgid "Look in the payment provider's own panel: if it took the money, its notification is not reaching the store; if not, its payment page may be failing."
+msgstr "Δείτε στο panel του παρόχου πληρωμών: αν πήρε τα χρήματα, η ειδοποίησή του δεν φτάνει στο κατάστημα· αν όχι, ίσως χαλάει η σελίδα πληρωμής του."
+
+msgid "What changed on the store in the last 24 hours:"
+msgstr "Τι άλλαξε στο κατάστημα τις τελευταίες 24 ώρες:"
+
+msgid "No update or setting change was recorded."
+msgstr "Δεν καταγράφηκε ενημέρωση ή αλλαγή ρύθμισης."
+
+msgid "Changed before or around the problem, not proven to be its cause."
+msgstr "Άλλαξαν πριν ή γύρω από το πρόβλημα· δεν είναι αποδεδειγμένη αιτία."
+
+msgid "The problem reported on %s is gone."
+msgstr "Το πρόβλημα που αναφέρθηκε στο %s δεν υπάρχει πια."
+
+msgid "MageSentinel alerts you to the rest. This one can only be seen from inside the store, so the plugin sends it."
+msgstr "Για τα υπόλοιπα σας ειδοποιεί το MageSentinel. Αυτό φαίνεται μόνο μέσα από το κατάστημα, γι' αυτό το στέλνει το plugin."
+
+msgid "%1$s updated, %2$s"
+msgstr "Ενημέρωση %1$s, %2$s"
+
+msgid "One of your best sellers on %s cannot be bought any more:"
+msgid_plural "Some of your best sellers on %s cannot be bought any more:"
+msgstr[0] "Ένα από τα best sellers στο %s δεν μπορεί πια να αγοραστεί:"
+msgstr[1] "Μερικά από τα best sellers στο %s δεν μπορούν πια να αγοραστούν:"
+
+msgid "[%1$s] Best seller cannot be bought: %2$s"
+msgid_plural "[%1$s] Best sellers cannot be bought: %2$s and more"
+msgstr[0] "[%1$s] Best seller δεν αγοράζεται: %2$s"
+msgstr[1] "[%1$s] Best sellers δεν αγοράζονται: %2$s κ.ά."
+
+msgid "Your %d best-selling product can be bought."
+msgid_plural "Your %d best-selling products can be bought."
+msgstr[0] "Το %d best seller σας μπορεί να αγοραστεί."
+msgstr[1] "Τα %d best sellers σας μπορούν να αγοραστούν."
+
+msgid "%d order was cancelled as unpaid"
+msgid_plural "%d orders were cancelled as unpaid"
+msgstr[0] "%d παραγγελία ακυρώθηκε ως απλήρωτη"
+msgstr[1] "%d παραγγελίες ακυρώθηκαν ως απλήρωτες"

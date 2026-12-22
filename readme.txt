@@ -4,7 +4,7 @@ Tags: woocommerce, woocommerce checkout, checkout monitoring, alerts, store heal
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 4.3
+Stable tag: 4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,8 @@ Every 15 minutes the plugin checks the things that quietly break checkout, and e
 * maintenance mode left on
 * a burst of failed payments, or one payment method failing while the others take money
 * orders stopped coming in on a store that normally has a steady flow
+* one of your best sellers sold out, unpublished or left without a price
+* shoppers who reach an online payment and do not get through it, with the amount left hanging
 * SSL certificate close to expiry, slow DNS, a stalled Action Scheduler, WooCommerce fatal errors
 * orders that never sent their "New order" email
 * card-skimmer scripts injected into pages or settings, PHP files hidden among the uploads, an administrator called "admin"
@@ -53,7 +55,7 @@ The connector is **off by default**. Nothing is exposed until you switch it on a
 
 Test orders never reach anyone's inbox: the plugin silences WooCommerce's new, cancelled, failed, on-hold and customer emails for its own orders.
 
-Once MageSentinel is connected and checking in, it sends your alerts (email or Slack), so the plugin's own emails pause to spare you duplicates. If MageSentinel stops checking in for three hours, they resume on their own.
+Once MageSentinel is connected and checking in, it sends your alerts (email or Slack), so the plugin's own emails pause to spare you duplicates, except two things that cannot be seen from outside: a best seller that stops being on sale, and shoppers who do not get through an online payment. If MageSentinel stops checking in for three hours, they resume on their own.
 
 == External services ==
 
@@ -62,7 +64,7 @@ The health page, the email alerts and the weekly summary run entirely on your si
 The plugin connects to **MageSentinel** (https://magesentinel.com), a third-party checkout-monitoring service, only after you switch the connector on under Settings and paste a connector token from your MageSentinel account. While the connector is off, or holds no token, none of the following happens.
 
 * **MageSentinel reads this site's diagnostics.** MageSentinel calls the plugin's REST endpoint (`/wp-json/magesentinel/v1/`) with your token in the `X-MageSentinel-Token` header. It receives: the checks shown on the health page; the site address, locale, timezone and currency; WordPress, WooCommerce and PHP versions; the active theme and plugin names and versions; enabled payment and shipping method names; order counts per hour, day and payment method (no amounts); counts of products, stock states and fatal errors (only the plugin or theme folder named, never the error text); free disk space; cache and Action Scheduler state; plugins switched on or off and updates applied in the last week. For the test orders MageSentinel itself placed (a `magesentinel+` billing address and the order key are required), it reads their number, status, total, payment method and items, and may cancel them. It never receives customer names, addresses, emails or payment details. Requests without a valid token are refused.
-* **Requests to start a test purchase.** The plugin sends a request to https://magesentinel.com/api/connector/checks, with a hash of your token and your site address, in two cases: when you press **Test cart & checkout** (it then asks for the progress until the purchase finishes), and two minutes after WooCommerce, the active theme or a payment or shipping plugin is updated, at most once every 15 minutes. Nothing else is sent.
+* **Requests to start a test purchase.** The plugin sends a request to https://magesentinel.com/api/connector/checks, with a hash of your token and your site address, in two cases: when you press **Test cart & checkout** (it then asks for the progress until the purchase finishes), and two minutes after WordPress, WooCommerce, the active theme or a payment or shipping plugin is updated, at most once every 15 minutes. Nothing else is sent.
 * **The plan check.** While the connector is on, the plugin asks https://magesentinel.com/api/connector/status, with a hash of your token and your site address, which MageSentinel plan the store is on, at most once an hour, so it can say when the connector is inactive on the Free plan. Nothing else is sent.
 * **The free monthly test purchase.** Only when you press **Free test purchase** on a store that is not connected, the plugin sends your site address, the alerts email address, your admin language and a one-off random code to https://magesentinel.com/api/audits/plugin, then asks https://magesentinel.com/api/audits/ for the progress. To confirm the request comes from your site, MageSentinel reads that code back from the route `/wp-json/magesentinel/v1/proof`, which shows it for two minutes at most and nothing else. MageSentinel then walks your checkout like a shopper, without placing an order, and emails the result to that address. Once a month per site.
 
@@ -81,6 +83,8 @@ The checkout figure on the overview counts shoppers who reach checkout with some
 **Login activity**: failed and successful logins are counted per hour for 7 days, with the usernames tried and the address masked to its network (the last part of an IPv4 address dropped). The last ten administrator logins are kept with the same masked address.
 
 **File integrity**: the plugin keeps SHA-256 fingerprints of a few files (wp-config.php, index.php, .htaccess, the WordPress loader files, the theme's cart and checkout templates), never their contents.
+
+**Best sellers and unfinished payments**: both are worked out from your own orders, on your site. To count shoppers rather than orders, the payment check compares billing emails while it runs; it keeps only the number of people, the number of orders and the amount per payment method. Product names, amounts and emails are not sent to MageSentinel.
 
 Deleting the plugin removes all its settings and stored data.
 
@@ -159,6 +163,14 @@ Yes. The plugin uses WooCommerce's order CRUD, not direct post queries.
 8. Tools → Site Health: the checkout check sits next to WordPress's own tests.
 
 == Changelog ==
+
+= 4.4 =
+* New check: best sellers on sale. The 20 products that brought in the most over 90 days are looked at every hour. When one of the top five sells out, is unpublished or loses its price, you get an email with roughly what it was bringing in a day, and another when it is back. Products you stopped selling on purpose can be marked "Intended".
+* New check: payments completing. Tells you when several different shoppers in a row reach an online payment and do not get through it, with the amount left hanging, including orders WooCommerce already cancelled as unpaid. Each payment method is compared with its own previous two weeks; bank transfer, cheque and cash on delivery are left out.
+* Alert emails now say what changed on the store in the last 24 hours: updates with the old and new version, and payment, shipping and plugin settings.
+* These two checks are emailed from your site even while MageSentinel is connected, because they cannot be seen from outside. Product names and amounts are not sent to MageSentinel.
+* WordPress core updates are recorded next to plugin and theme updates, and the list keeps the last 60 instead of 20.
+* Lighter: the "Selling, but out of stock" card counts sales in the database instead of loading a month of orders.
 
 = 4.3 =
 * Fix: on stores that keep orders in the posts table, the Orders screen could get slow enough to time out with the plugin active. The filter that keeps the hidden test payment method's orders out of the list ran on every store and used a heavy meta query; it now runs only on stores where that method has taken an order, as a single indexed lookup.

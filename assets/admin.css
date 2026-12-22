@@ -472,6 +472,7 @@
 .ms-oos a { color: var(--ms-ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ms-oos a:hover { color: var(--ms-accent); }
 .ms-oos .ms-muted { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.ms-oos .ms-snooze { margin: 0 0 0 8px; }
 .ms-note-info { background: var(--ms-accent-soft); color: var(--ms-ink); padding: 8px 12px; border-radius: var(--ms-r-nested); }
 @media (prefers-reduced-motion: reduce) { .ms-speed-bars i { animation: none; } }
 

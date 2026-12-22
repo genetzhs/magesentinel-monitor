@@ -28,6 +28,9 @@ foreach ([
     'magesentinel_monitor_snoozed',
     'magesentinel_monitor_gateway_orders',
     'magesentinel_monitor_gateway_used',
+    'magesentinel_monitor_best_sellers',
+    'magesentinel_monitor_stuck',
+    'magesentinel_monitor_oos_selling',
 ] as $magesentinel_monitor_key) {
     delete_option($magesentinel_monitor_key);
     delete_transient($magesentinel_monitor_key);

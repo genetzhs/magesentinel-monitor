@@ -594,6 +594,11 @@ final class MageSentinel_Monitor_Admin
                 'link' => $nb['count'] === 1 ? admin_url('post.php?post=' . $nb['items'][0]['id'] . '&action=edit') : admin_url('edit.php?post_type=product')];
         }
 
+        $best = MageSentinel_Monitor_Revenue_Watch::best_sellers_row();
+        if ($best) $rows[] = $best;
+        $stuck = MageSentinel_Monitor_Revenue_Watch::stuck_row();
+        if ($stuck) $rows[] = $stuck;
+
         if ($cache['debug_display']) {
             $rows[] = ['key' => 'debug', 'icon' => 'code', 'label' => __('Errors on screen', 'magesentinel-monitor'), 'state' => 'watch', 'summary' => __('PHP errors are printed on the page: shoppers can see them and they can break checkout requests.', 'magesentinel-monitor')];
         }
@@ -945,7 +950,7 @@ final class MageSentinel_Monitor_Admin
     private static function check_groups(array $rows): array
     {
         $groups = [
-            'sales' => [__('Taking orders', 'magesentinel-monitor'), 'cart', ['storefront', 'pages', 'payments', 'shipping', 'failed', 'testmode', 'silence', 'emails', 'unbuyable', 'updated', 'js_errors']],
+            'sales' => [__('Taking orders', 'magesentinel-monitor'), 'cart', ['storefront', 'pages', 'payments', 'shipping', 'failed', 'testmode', 'silence', 'stuck', 'emails', 'best_sellers', 'unbuyable', 'updated', 'js_errors']],
             'security' => [__('Security', 'magesentinel-monitor'), 'shield', ['skimmers', 'uploads_php', 'admin_user', 'logins', 'integrity', 'https', 'redirect', 'ssl', 'debug']],
             'platform' => [__('Platform', 'magesentinel-monitor'), 'server', []],
         ];
@@ -1002,7 +1007,7 @@ final class MageSentinel_Monitor_Admin
     }
 
     /** A setting's option name, said the way a shop owner would. */
-    private static function setting_label(string $path): string
+    public static function setting_label(string $path): string
     {
         $known = [
             'active_plugins' => __('Active plugins', 'magesentinel-monitor'),
@@ -1493,6 +1498,20 @@ final class MageSentinel_Monitor_Admin
                 </div>
             </section>
 
+            <?php $offSale = MageSentinel_Monitor_Revenue_Watch::unbuyable(); if ($offSale) : ?>
+            <section data-ms-tab="health">
+                <div class="ms-card ms-appear" style="--d:13">
+                    <div class="ms-head"><h2><?php echo esc_html(__('Best sellers that cannot be bought', 'magesentinel-monitor')); ?></h2><small><?php echo esc_html(__('by revenue, last 90 days', 'magesentinel-monitor')); ?></small></div>
+                    <ul class="ms-oos">
+                        <?php foreach ($offSale as $pid => $p) : ?>
+                            <li><?php if ($p['reason'] === 'deleted') : ?><span><?php echo esc_html($p['name']); ?></span><?php else : ?><a href="<?php echo esc_url(MageSentinel_Monitor_Revenue_Watch::edit_url((int) $pid)); ?>"><?php echo esc_html($p['name']); ?></a><?php endif; ?><span class="ms-muted"><?php echo esc_html($p['per_day'] >= 1 ? sprintf(/* translators: %s: amount of money */ __('~%s a day', 'magesentinel-monitor'), MageSentinel_Monitor_Revenue_Watch::money((float) $p['per_day'])) : ''); ?> <a class="ms-snooze" href="<?php echo esc_url(MageSentinel_Monitor_Revenue_Watch::intended_url((int) $pid)); ?>"><?php echo esc_html(__('Intended', 'magesentinel-monitor')); ?></a></span><span class="ms-chip ms-bad"><?php echo esc_html(MageSentinel_Monitor_Revenue_Watch::reason_label((string) $p['reason'])); ?></span></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <p class="ms-note"><?php echo esc_html(__('Amounts are what each one brought in before it stopped, an estimate. "Intended" takes a product off this list until it is on sale again.', 'magesentinel-monitor')); ?></p>
+                </div>
+            </section>
+            <?php endif; ?>
+
             <section data-ms-tab="store" class="ms-g2 ms-wide">
                 <div class="ms-card ms-appear" style="--d:14">
                     <div class="ms-head"><h2><?php echo esc_html(__('Test purchases', 'magesentinel-monitor')); ?></h2><small><?php echo esc_html(__('placed and cancelled automatically', 'magesentinel-monitor')); ?></small></div>
@@ -1596,7 +1615,7 @@ final class MageSentinel_Monitor_Admin
                             <small><?php echo esc_html(__('Empty: the site admin address.', 'magesentinel-monitor')); ?></small>
                         </div>
                         <?php if (MageSentinel_Monitor_Self_Check::monitored()) : ?>
-                            <div class="ms-note"><?php echo wp_kses(self::icon('check', 18), self::allowed_html()); ?><span><?php echo esc_html(__('MageSentinel is connected and sends your alerts, so these emails are paused to spare you duplicates. If MageSentinel stops checking in, they resume on their own.', 'magesentinel-monitor')); ?></span></div>
+                            <div class="ms-note"><?php echo wp_kses(self::icon('check', 18), self::allowed_html()); ?><span><?php echo esc_html(__('MageSentinel is connected and sends your alerts, so these emails are paused to spare you duplicates, except two things it cannot see from outside: a best seller that stops being on sale, and shoppers who do not get through an online payment. If MageSentinel stops checking in, they resume on their own.', 'magesentinel-monitor')); ?></span></div>
                         <?php endif; ?>
                     </section>
                     <section class="ms-card ms-set-card ms-appear" style="--d:2">

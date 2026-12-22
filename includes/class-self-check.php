@@ -39,6 +39,8 @@ final class MageSentinel_Monitor_Self_Check
     const LOCK_TTL = 10 * MINUTE_IN_SECONDS;
     /** What this request wrote into the lock, so it releases only its own. */
     private static $lock_value = null;
+    /** Told from here even while MageSentinel does the alerting: it cannot see them from outside. */
+    const OWN_KEYS = ['stuck'];
     /** Rows about how the store is set up; the rest are about how it is behaving. */
     const SETUP_KEYS = ['storefront', 'pages', 'payments', 'shipping', 'testmode', 'db', 'https', 'redirect', 'ssl', 'debug', 'unbuyable', 'admin_user'];
 
@@ -115,8 +117,14 @@ final class MageSentinel_Monitor_Self_Check
     /** Emails go out: switched on, somewhere to send them, and MageSentinel is not already alerting. */
     public static function emails_active(): bool
     {
+        return self::emails_on() && !self::monitored();
+    }
+
+    /** The owner wants emails and there is somewhere to send them, whoever else is alerting. */
+    public static function emails_on(): bool
+    {
         $s = MageSentinel_Monitor::settings();
-        return $s['alerts'] && self::recipient() !== '' && !self::monitored();
+        return $s['alerts'] && self::recipient() !== '';
     }
 
     public static function recipient(): string
@@ -213,6 +221,7 @@ final class MageSentinel_Monitor_Self_Check
 
     private static function run_locked(): void
     {
+        $best = MageSentinel_Monitor_Revenue_Watch::read(time());
         $rows = MageSentinel_Monitor_Admin::health_rows();
         MageSentinel_Monitor::record_health_day($rows);
         $bad = [];
@@ -223,19 +232,29 @@ final class MageSentinel_Monitor_Self_Check
         $state['checked_at'] = time();
         $state['bad'] = $bad;
 
-        if (self::emails_active()) {
+        MageSentinel_Monitor_Revenue_Watch::tell($best, self::emails_on(), [self::class, 'send']);
+
+        if (self::emails_on()) {
+            $healthy = count($rows) - count($bad);
+            $all = $bad;
+            if (self::monitored()) {
+                $own = array_flip(self::OWN_KEYS);
+                $bad = array_intersect_key($bad, $own);
+                // What was told before MageSentinel took over is its business now, not "gone".
+                $state['notified'] = array_intersect_key($state['notified'], $own);
+            }
             $new = array_diff_key($bad, $state['notified']);
             if ($new) {
-                if (self::send(self::problem_email($bad, count($rows)))) { $state['notified'] = $bad; $state['notified_at'] = time(); }
+                if (self::send(self::problem_email($bad, count($rows), $healthy))) { $state['notified'] = $bad; $state['notified_at'] = time(); }
             } elseif (!$bad && $state['notified']) {
-                if (self::send(self::clear_email(count($rows)))) { $state['notified'] = []; $state['notified_at'] = time(); }
+                if (self::send(self::clear_email(count($rows), !$all))) { $state['notified'] = []; $state['notified_at'] = time(); }
             } else {
                 // Something fixed, the rest unchanged: no mail, but a relapse of the fixed one mails again.
                 $state['notified'] = array_intersect_key($state['notified'], $bad);
             }
         } else {
-            // MageSentinel (or nobody) is alerting: remember nothing as told, so if
-            // the local emails come back on, a problem still standing is reported.
+            // Nobody is told: remember nothing as told, so if the emails come back
+            // on, a problem still standing is reported.
             $state['notified'] = [];
         }
         // Something checkout runs through was updated: one email asking for a
@@ -273,8 +292,45 @@ final class MageSentinel_Monitor_Self_Check
         return (string) wp_parse_url(home_url(), PHP_URL_HOST);
     }
 
+    /**
+     * Up to three things that changed in the last day, what checkout runs
+     * through first. A gateway saves its own settings while it updates; that
+     * save is part of the update and is not listed as a second change.
+     *
+     * @return string[]
+     */
+    public static function change_lines(int $now): array
+    {
+        $ago = static function (int $at) use ($now): string { return sprintf(/* translators: %s: value */ __('%s ago', 'magesentinel-monitor'), human_time_diff($at, $now)); };
+        $squash = static function (string $v): string { return (string) preg_replace('/[^a-z0-9]/', '', strtolower($v)); };
+        $found = [];
+        $updates = MageSentinel_Monitor::recent_updates(DAY_IN_SECONDS);
+        foreach ($updates as $u) {
+            if (isset($found['u' . $u['id']])) continue;
+            $from = (string) ($u['from'] ?? '');
+            $found['u' . $u['id']] = [!empty($u['checkout']) ? 3 : 1, (int) $u['at'], sprintf(/* translators: %1$s: name and version, %2$s: how long ago */ __('%1$s updated, %2$s', 'magesentinel-monitor'), trim($u['name'] . ' ' . ($from !== '' ? $from . ' → ' : '') . $u['version']), $ago((int) $u['at']))];
+        }
+        foreach (MageSentinel_Monitor::setting_changes() as $c) {
+            $at = (int) strtotime($c['changed_at']);
+            $path = (string) $c['path'];
+            $detail = (string) ($c['detail'] ?? '');
+            if ($at < $now - DAY_IN_SECONDS || isset($found['s' . $path . $detail])) continue;
+            // WooCommerce's own emails keep their settings under the same kind of name as a gateway.
+            if (preg_match('/^woocommerce_(new_order|cancelled_order|failed_order|customer_.+)_settings$/', $path)) continue;
+            if ($path === 'active_plugins' && $detail === '') continue;
+            $method = preg_match('/^woocommerce_(.+)_settings$/', $path, $m) ? $squash($m[1]) : '';
+            if (strlen($method) >= 3 && array_filter($updates, static function ($u) use ($method, $at, $squash) {
+                return abs((int) $u['at'] - $at) <= HOUR_IN_SECONDS && strpos($squash((string) $u['name']), $method) !== false;
+            })) continue;
+            $label = MageSentinel_Monitor_Admin::setting_label($path);
+            $found['s' . $path . $detail] = [$method !== '' || in_array($path, ['active_plugins', 'stylesheet'], true) ? 2 : 1, $at, $label . ($detail !== '' ? ' (' . $detail . ')' : '') . ', ' . $ago($at)];
+        }
+        usort($found, static function ($a, $b) { return [$b[0], $b[1]] <=> [$a[0], $a[1]]; });
+        return array_column(array_slice($found, 0, 3), 2);
+    }
+
     /** @return array{subject:string,body:string} */
-    private static function problem_email(array $bad, int $total): array
+    private static function problem_email(array $bad, int $total, int $healthy): array
     {
         $lines = [
             sprintf(/* translators: %s: value */ __('MageSentinel checked %s and found something that stops or risks orders:', 'magesentinel-monitor'), self::host()),
@@ -292,7 +348,12 @@ final class MageSentinel_Monitor_Self_Check
             foreach ($group as $line) $lines[] = '• ' . $line;
             $lines[] = '';
         }
-        $lines[] = sprintf(/* translators: %1$s: value, %2$s: value */ __('%1$d of %2$d checks are healthy. All checks:', 'magesentinel-monitor'), $total - count($bad), $total);
+        $changes = self::change_lines(time());
+        $lines[] = __('What changed on the store in the last 24 hours:', 'magesentinel-monitor');
+        foreach ($changes ?: [__('No update or setting change was recorded.', 'magesentinel-monitor')] as $line) $lines[] = '• ' . $line;
+        if ($changes) $lines[] = __('Changed before or around the problem, not proven to be its cause.', 'magesentinel-monitor');
+        $lines[] = '';
+        $lines[] = sprintf(/* translators: %1$s: value, %2$s: value */ __('%1$d of %2$d checks are healthy. All checks:', 'magesentinel-monitor'), $healthy, $total);
         $lines[] = admin_url('admin.php?page=' . MageSentinel_Monitor_Admin::SLUG);
         $lines = array_merge($lines, self::footer());
         return [
@@ -302,10 +363,10 @@ final class MageSentinel_Monitor_Self_Check
     }
 
     /** @return array{subject:string,body:string} */
-    private static function clear_email(int $total): array
+    private static function clear_email(int $total, bool $all): array
     {
         $lines = array_merge([
-            sprintf(/* translators: %1$s: value, %2$s: value, %3$s: value */ __('The problem MageSentinel reported on %1$s is gone: %2$d of %2$d checks are healthy again.', 'magesentinel-monitor'), self::host(), $total),
+            !$all ? sprintf(/* translators: %s: host name */ __('The problem reported on %s is gone.', 'magesentinel-monitor'), self::host()) : sprintf(/* translators: %1$s: value, %2$s: value, %3$s: value */ __('The problem MageSentinel reported on %1$s is gone: %2$d of %2$d checks are healthy again.', 'magesentinel-monitor'), self::host(), $total),
             '',
             admin_url('admin.php?page=' . MageSentinel_Monitor_Admin::SLUG),
         ], self::footer());
@@ -315,8 +376,15 @@ final class MageSentinel_Monitor_Self_Check
         ];
     }
 
-    private static function footer(): array
+    public static function footer(): array
     {
+        if (self::monitored()) return [
+            '',
+            '—',
+            __('MageSentinel alerts you to the rest. This one can only be seen from inside the store, so the plugin sends it.', 'magesentinel-monitor'),
+            __('Change or stop these emails:', 'magesentinel-monitor'),
+            admin_url('admin.php?page=' . MageSentinel_Monitor_Admin::SLUG . '-settings'),
+        ];
         return [
             '',
             '—',
@@ -329,7 +397,7 @@ final class MageSentinel_Monitor_Self_Check
     }
 
     /** @param array{subject:string,body:string} $mail */
-    private static function send(array $mail): bool
+    public static function send(array $mail): bool
     {
         return (bool) wp_mail(self::recipient(), $mail['subject'], $mail['body']);
     }

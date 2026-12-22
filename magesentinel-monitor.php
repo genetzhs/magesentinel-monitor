@@ -3,7 +3,7 @@
  * Plugin Name:       MageSentinel – Checkout Monitoring for WooCommerce
  * Plugin URI:        https://magesentinel.com/docs
  * Description:       WooCommerce checkout monitoring: store health at a glance, checked every 15 minutes with an email when something stops orders. Connect it to MageSentinel for real test purchases from outside.
- * Version:           4.3
+ * Version:           4.4
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -20,7 +20,7 @@ defined('ABSPATH') || exit;
 
 final class MageSentinel_Monitor
 {
-    const VERSION = '4.3';
+    const VERSION = '4.4';
     const OPTION = 'magesentinel_monitor';
     /** The one-off check MageSentinel runs after a checkout-relevant update. */
     const AFTER_UPDATE_HOOK = 'magesentinel_monitor_after_update';
@@ -56,6 +56,9 @@ final class MageSentinel_Monitor
     /** The free monthly test purchases' times, for the Checkout speed card. */
     const FREE_SPEED = 'magesentinel_monitor_free_speed';
 
+    /** @var array<string,string> Versions this request is replacing, read before their files go. */
+    private static $replaced = [];
+
     /** Whether an order was placed by MageSentinel's own checks. */
     public static function is_test_order(WC_Order $order): bool
     {
@@ -89,6 +92,7 @@ final class MageSentinel_Monitor
         add_action('updated_option', [self::class, 'record_setting_change'], 10, 3);
         add_action('added_option', [self::class, 'record_setting_change'], 10, 1);
         add_action('switch_theme', static function () { self::record_setting_change('stylesheet'); });
+        add_filter('upgrader_pre_install', [self::class, 'remember_version'], 10, 2);
         add_action('upgrader_process_complete', [self::class, 'record_update'], 10, 2);
         add_action(self::AFTER_UPDATE_HOOK, [self::class, 'after_update_check']);
         add_action('template_redirect', [self::class, 'count_checkout_visit']);
@@ -316,7 +320,7 @@ final class MageSentinel_Monitor
             // What was actually updated in the last week, by name and version, for
             // the "what changed" timeline beside the store's checks.
             'recent_updates' => array_map(static function ($u) {
-                return ['kind' => (string) $u['kind'], 'name' => (string) $u['name'], 'version' => (string) ($u['version'] ?? ''), 'checkout' => !empty($u['checkout']), 'at' => gmdate('c', (int) $u['at'])];
+                return ['kind' => (string) $u['kind'], 'name' => (string) $u['name'], 'version' => (string) ($u['version'] ?? ''), 'from' => (string) ($u['from'] ?? ''), 'checkout' => !empty($u['checkout']), 'at' => gmdate('c', (int) $u['at'])];
             }, self::recent_updates(7 * DAY_IN_SECONDS)),
             'cache' => self::cache(),
         ];
@@ -646,6 +650,24 @@ final class MageSentinel_Monitor
         return $out;
     }
 
+    /** Just before an update replaces the files: the last moment the old version can be read. A filter that only looks. */
+    public static function remember_version($response, $extra)
+    {
+        if (!is_array($extra)) return $response;
+        if (!empty($extra['plugin'])) {
+            $f = (string) $extra['plugin'];
+            if (is_file(WP_PLUGIN_DIR . '/' . $f)) {
+                $d = get_file_data(WP_PLUGIN_DIR . '/' . $f, ['Version' => 'Version']);
+                self::$replaced['plugin:' . $f] = (string) $d['Version'];
+            }
+        } elseif (!empty($extra['theme'])) {
+            // From the file, not wp_get_theme(): that would cache the version about to go.
+            $css = get_theme_root((string) $extra['theme']) . '/' . $extra['theme'] . '/style.css';
+            if (is_file($css)) self::$replaced['theme:' . $extra['theme']] = (string) get_file_data($css, ['Version' => 'Version'])['Version'];
+        }
+        return $response;
+    }
+
     /**
      * Updates of what a purchase runs through: WooCommerce, the theme, and
      * the plugins behind checkout, payment and shipping. Recorded by name and
@@ -662,14 +684,18 @@ final class MageSentinel_Monitor
                 $f = (string) $f;
                 $path = WP_PLUGIN_DIR . '/' . $f;
                 $d = is_file($path) ? get_plugin_data($path, false, false) : [];
-                $items[] = ['kind' => 'plugin', 'id' => $f, 'name' => !empty($d['Name']) ? (string) $d['Name'] : dirname($f), 'version' => (string) ($d['Version'] ?? '')];
+                $items[] = ['kind' => 'plugin', 'id' => $f, 'name' => !empty($d['Name']) ? (string) $d['Name'] : dirname($f), 'version' => (string) ($d['Version'] ?? ''), 'from' => self::$replaced['plugin:' . $f] ?? ''];
             }
         } elseif (($extra['type'] ?? '') === 'theme') {
             $themes = isset($extra['themes']) ? (array) $extra['themes'] : (isset($extra['theme']) ? [$extra['theme']] : []);
             foreach ($themes as $t) {
                 $th = wp_get_theme((string) $t);
-                $items[] = ['kind' => 'theme', 'id' => (string) $t, 'name' => (string) ($th->get('Name') ?: $t), 'version' => (string) $th->get('Version')];
+                $items[] = ['kind' => 'theme', 'id' => (string) $t, 'name' => (string) ($th->get('Name') ?: $t), 'version' => (string) $th->get('Version'), 'from' => self::$replaced['theme:' . $t] ?? ''];
             }
+        } elseif (($extra['type'] ?? '') === 'core') {
+            // This request still runs the old WordPress; the new number is in the file just written.
+            $read = static function (): string { $wp_version = ''; include ABSPATH . WPINC . '/version.php'; return (string) $wp_version; };
+            $items[] = ['kind' => 'core', 'id' => 'wordpress', 'name' => 'WordPress', 'version' => $read(), 'from' => (string) ($GLOBALS['wp_version'] ?? '')];
         }
         if (!$items) return;
         $log = get_option('magesentinel_monitor_updates', []);
@@ -678,10 +704,11 @@ final class MageSentinel_Monitor
         foreach ($items as $it) {
             $it['checkout'] = self::checkout_relevant($it['kind'], $it['id']);
             $it['at'] = time();
-            $relevant = $relevant || $it['checkout'];
+            if ($it['from'] === $it['version']) $it['from'] = '';
+            $relevant = $relevant || $it['checkout'] || $it['kind'] === 'core';
             array_unshift($log, $it);
         }
-        update_option('magesentinel_monitor_updates', array_slice($log, 0, 20), false);
+        update_option('magesentinel_monitor_updates', array_slice($log, 0, 60), false);
 
         // Connected: ask MageSentinel for a test purchase once the update has
         // settled, instead of waiting for the next scheduled check. Two minutes
@@ -730,6 +757,7 @@ final class MageSentinel_Monitor
 
     private static function checkout_relevant(string $kind, string $id): bool
     {
+        if ($kind === 'core') return false;
         if ($kind === 'theme') return in_array($id, [get_stylesheet(), get_template()], true);
         $dir = strtok($id, '/');
         if ($dir === 'woocommerce') return true;
@@ -1234,19 +1262,12 @@ final class MageSentinel_Monitor
         if (is_array($cached)) return $cached;
         $sold = [];
         $revenue = [];
-        if (function_exists('wc_get_orders')) {
-            $orders = wc_get_orders(['limit' => -1, 'type' => 'shop_order', 'status' => ['wc-processing', 'wc-completed', 'wc-on-hold'], 'date_created' => '>' . (time() - 30 * DAY_IN_SECONDS)]);
-            foreach ($orders as $order) {
-                if (!$order instanceof WC_Order) continue;
-                if (preg_match(self::SYNTHETIC_EMAIL, (string) $order->get_billing_email()) === 1) continue;
-                foreach ($order->get_items() as $item) {
-                    if (!$item instanceof WC_Order_Item_Product) continue;
-                    $id = (int) ($item->get_variation_id() ?: $item->get_product_id());
-                    if (!$id) continue;
-                    $sold[$id] = ($sold[$id] ?? 0) + (int) $item->get_quantity();
-                    $revenue[$id] = ($revenue[$id] ?? 0) + (float) $item->get_total();
-                }
-            }
+        // Counted in the database: loading a month of orders as objects ran big stores out of memory.
+        foreach (MageSentinel_Monitor_Revenue_Watch::sales_by_product(30) as $r) {
+            $id = $r['variation'] ?: $r['product'];
+            if (!$id) continue;
+            $sold[$id] = ($sold[$id] ?? 0) + $r['qty'];
+            $revenue[$id] = ($revenue[$id] ?? 0) + $r['revenue'];
         }
         $items = [];
         $missed = 0.0;
@@ -1635,6 +1656,7 @@ require_once __DIR__ . '/includes/class-checks.php';
 require_once __DIR__ . '/includes/class-js-errors.php';
 require_once __DIR__ . '/includes/class-security-watch.php';
 require_once __DIR__ . '/includes/class-captcha-exemption.php';
+require_once __DIR__ . '/includes/class-revenue-watch.php';
 require_once __DIR__ . '/includes/class-self-check.php';
 require_once __DIR__ . '/includes/class-weekly-report.php';
 require_once __DIR__ . '/includes/class-site-health.php';
@@ -1651,6 +1673,7 @@ register_deactivation_hook(__FILE__, static function () {
 MageSentinel_Monitor::boot();
 MageSentinel_Monitor_Admin::boot();
 MageSentinel_Monitor_Captcha::boot();
+MageSentinel_Monitor_Revenue_Watch::boot();
 MageSentinel_Monitor_Self_Check::boot();
 MageSentinel_Monitor_Weekly_Report::boot();
 MageSentinel_Monitor_Site_Health::boot();
